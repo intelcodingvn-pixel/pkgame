@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pakistan Trivia Quest 🇵🇰</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Playfair+Display:wght@700&display=swap');
+        
+        :root {
+            --primary: #1e3a8a;
+            --accent: #22c55e;
+            --gold: #eab308;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #312e81 100%);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 90%;
+            margin: 20px auto;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(12px);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.4);
+            overflow: hidden;
+            border: 2px solid rgba(234, 179, 8, 0.3);
+        }
+        
+        header {
+            background: linear-gradient(to right, #1e40af, #3b82f6);
+            padding: 2rem 1.5rem;
+            text-align: center;
+            position: relative;
+        }
+        
+        .flag {
+            position: absolute;
+            top: -20px;
+            right: 20px;
+            font-size: 4rem;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+        }
+        
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.8rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .screen {
+            display: none;
+            padding: 2rem;
+            min-height: 500px;
+        }
+        
+        .active {
+            display: block;
+        }
+        
+        .score-bar {
+            background: rgba(255,255,255,0.2);
+            height: 12px;
+            border-radius: 9999px;
+            margin: 1rem 0;
+            overflow: hidden;
+        }
+        
+        .score-progress {
+            height: 100%;
+            background: linear-gradient(to right, #22c55e, #eab308);
+            width: 0%;
+            transition: width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        
+        .question {
+            font-size: 1.35rem;
+            line-height: 1.4;
+            margin-bottom: 2rem;
+            font-weight: 600;
+        }
+        
+        .options {
+            display: grid;
+            gap: 1rem;
+        }
+        
+        .option {
+            background: rgba(255,255,255,0.15);
+            padding: 1.1rem 1.4rem;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 1.1rem;
+            border: 2px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .option:hover {
+            background: rgba(255,255,255,0.25);
+            transform: translateY(-4px);
+            border-color: #eab308;
+        }
+        
+        .option.correct {
+            background: #22c55e;
+            color: white;
+            border-color: #16a34a;
+        }
+        
+        .option.incorrect {
+            background: #ef4444;
+            color: white;
+            border-color: #dc2626;
+        }
+        
+        button {
+            background: #eab308;
+            color: #1e3a8a;
+            border: none;
+            padding: 14px 32px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 1.5rem;
+        }
+        
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 15px -3px rgb(234 179 8 / 0.3);
+        }
+        
+        .feedback {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            border-radius: 16px;
+            font-size: 1.1rem;
+        }
+        
+        .correct-feedback {
+            background: rgba(34, 197, 94, 0.2);
+            border: 2px solid #22c55e;
+        }
+        
+        .incorrect-feedback {
+            background: rgba(239, 68, 68, 0.2);
+            border: 2px solid #ef4444;
+        }
+        
+        .progress {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            opacity: 0.8;
+        }
+        
+        .category-tag {
+            display: inline-block;
+            background: rgba(234, 179, 8, 0.3);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 9999px;
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+        }
+        
+        .final-score {
+            text-align: center;
+            font-size: 4rem;
+            font-weight: 700;
+            margin: 2rem 0;
+            background: linear-gradient(to right, #eab308, #facc15);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .stars {
+            font-size: 3rem;
+            margin: 1rem 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Home Screen -->
+        <div id="home" class="screen active">
+            <header>
+                <div class="flag">🇵🇰</div>
+                <h1>Pakistan Trivia Quest</h1>
+                <p class="subtitle">Test your knowledge • Learn together • Family fun!</p>
+            </header>
+            
+            <div style="padding: 2rem; text-align: center;">
+                <div style="margin: 2rem 0; font-size: 1.3rem; line-height: 1.6;">
+                    🏛️ History &nbsp; 🏏 Cricket &nbsp; 🏛️ Politics<br>
+                    📐 Maths &nbsp; 🌍 GK &nbsp; 📰 Current Events
+                </div>
+                
+                <button onclick="startGame()" style="font-size: 1.4rem; padding: 18px 48px;">
+                    🚀 Start Quiz
+                </button>
+                
+                <p style="margin-top: 2rem; opacity: 0.8;">15 questions • Mixed topics</p>
+            </div>
+        </div>
+        
+        <!-- Quiz Screen -->
+        <div id="quiz" class="screen">
+            <header style="padding: 1.5rem;">
+                <div class="progress">
+                    <span>Question <span id="qnum">1</span>/15</span>
+                    <span>Score: <span id="score">0</span></span>
+                </div>
+                <div class="score-bar">
+                    <div id="progress-bar" class="score-progress"></div>
+                </div>
+            </header>
+            
+            <div style="padding: 1.5rem 2rem 2rem;">
+                <div class="category-tag" id="category">History</div>
+                <div class="question" id="question">Loading question...</div>
+                
+                <div class="options" id="options">
+                    <!-- JS populated -->
+                </div>
+                
+                <div id="feedback" class="feedback" style="display: none;">
+                    <!-- JS populated -->
+                </div>
+                
+                <div style="text-align: center;">
+                    <button id="next-btn" onclick="nextQuestion()" style="display: none;">Next Question →</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- End Screen -->
+        <div id="end" class="screen">
+            <header>
+                <h1>Quiz Complete!</h1>
+            </header>
+            
+            <div style="padding: 3rem 2rem; text-align: center;">
+                <div class="stars" id="stars">⭐⭐⭐⭐⭐</div>
+                <div style="font-size: 1.4rem; margin: 1rem 0;">Your Score</div>
+                <div class="final-score" id="final-score">12/15</div>
+                
+                <div id="final-message" style="font-size: 1.3rem; margin: 1.5rem 0; line-height: 1.5;"></div>
+                
+                <button onclick="restartGame()" style="font-size: 1.3rem; padding: 16px 40px;">
+                    Play Again
+                </button>
+                
+                <button onclick="goHome()" style="background: transparent; color: white; border: 2px solid rgba(255,255,255,0.5); margin-left: 12px;">
+                    Home
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Questions database
+        const questions = [
+            {
+                q: "When did Pakistan gain independence?",
+                options: ["August 14, 1947", "August 15, 1947", "March 23, 1940", "July 1, 1948"],
+                correct: 0,
+                explanation: "Pakistan gained independence on 14 August 1947. The next day, India gained independence.",
+                category: "History"
+            },
+            {
+                q: "Who is known as the founder of Pakistan?",
+                options: ["Allama Iqbal", "Muhammad Ali Jinnah", "Liaquat Ali Khan", "Sir Syed Ahmed Khan"],
+                correct: 1,
+                explanation: "Muhammad Ali Jinnah, also known as Quaid-e-Azam, is the founder of Pakistan.",
+                category: "History"
+            },
+            {
+                q: "In which year did Pakistan win the Cricket World Cup?",
+                options: ["1987", "1992", "1999", "2003"],
+                correct: 1,
+                explanation: "Pakistan won the 1992 Cricket World Cup under the captaincy of Imran Khan.",
+                category: "Cricket"
+            },
+            {
+                q: "What is the capital city of Pakistan?",
+                options: ["Karachi", "Lahore", "Islamabad", "Peshawar"],
+                correct: 2,
+                explanation: "Islamabad is the capital of Pakistan since 1967.",
+                category: "GK"
+            },
+            {
+                q: "What is 15 × 13?",
+                options: ["185", "195", "205", "175"],
+                correct: 1,
+                explanation: "15 × 13 = 195.",
+                category: "Maths"
+            },
+            {
+                q: "Who was Pakistan's first female Prime Minister?",
+                options: ["Fatima Jinnah", "Benazir Bhutto", "Hina Rabbani Khar", "Maryam Nawaz"],
+                correct: 1,
+                explanation: "Benazir Bhutto became the first female Prime Minister of Pakistan (and the Muslim world) in 1988.",
+                category: "Politics"
+            },
+            {
+                q: "Which river is known as the 'Lifeline of Pakistan'?",
+                options: ["Ravi", "Chenab", "Indus", "Jhelum"],
+                correct: 2,
+                explanation: "The Indus River is the longest and most important river in Pakistan.",
+                category: "GK"
+            },
+            {
+                q: "How many players are there in a cricket team on the field?",
+                options: ["9", "10", "11", "12"],
+                correct: 2,
+                explanation: "There are 11 players in a cricket team.",
+                category: "Cricket"
+            },
+            {
+                q: "When was the Lahore Resolution passed?",
+                options: ["1940", "1942", "1946", "1947"],
+                correct: 0,
+                explanation: "The Lahore Resolution was passed on 23 March 1940, demanding independent Muslim states.",
+                category: "History"
+            },
+            {
+                q: "What is the national language of Pakistan?",
+                options: ["Punjabi", "Sindhi", "Urdu", "Pashto"],
+                correct: 2,
+                explanation: "Urdu is the national language of Pakistan.",
+                category: "GK"
+            },
+            {
+                q: "Solve: 144 ÷ 12 = ?",
+                options: ["10", "11", "12", "13"],
+                correct: 2,
+                explanation: "144 ÷ 12 = 12.",
+                category: "Maths"
+            },
+            {
+                q: "Which Pakistani cricketer is known as the 'Sultan of Swing'?",
+                options: ["Wasim Akram", "Imran Khan", "Shoaib Akhtar", "Waqar Younis"],
+                correct: 0,
+                explanation: "Wasim Akram is famously known as the Sultan of Swing.",
+                category: "Cricket"
+            },
+            {
+                q: "Who is the current Prime Minister of Pakistan as of 2025?",
+                options: ["Imran Khan", "Nawaz Sharif", "Shehbaz Sharif", "Bilawal Bhutto"],
+                correct: 2,
+                explanation: "Shehbaz Sharif has served as Prime Minister in recent terms (note: verify latest).",
+                category: "Current Events"
+            },
+            {
+                q: "What does 'Pakistan' mean?",
+                options: ["Land of the Pure", "Land of Five Rivers", "Islamic Republic", "Land of Mountains"],
+                correct: 0,
+                explanation: "Pakistan means 'Land of the Pure' in Urdu and Persian.",
+                category: "GK"
+            },
+            {
+                q: "In which city is the Minar-e-Pakistan located?",
+                options: ["Islamabad", "Karachi", "Lahore", "Quetta"],
+                correct: 2,
+                explanation: "Minar-e-Pakistan is in Lahore, built at the site of the 1940 Lahore Resolution.",
+                category: "History"
+            }
+        ];
+        
+        let currentQuestion = 0;
+        let score = 0;
+        let selectedAnswer = null;
+        
+        function startGame() {
+            currentQuestion = 0;
+            score = 0;
+            document.getElementById('home').classList.remove('active');
+            document.getElementById('quiz').classList.add('active');
+            loadQuestion();
+        }
+        
+        function loadQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('qnum').textContent = currentQuestion + 1;
+            document.getElementById('score').textContent = score;
+            document.getElementById('category').textContent = q.category;
+            document.getElementById('question').textContent = q.q;
+            
+            const optionsDiv = document.getElementById('options');
+            optionsDiv.innerHTML = '';
+            
+            q.options.forEach((option, index) => {
+                const div = document.createElement('div');
+                div.className = 'option';
+                div.innerHTML = `
+                    <span style="background: rgba(255,255,255,0.3); width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">${String.fromCharCode(65 + index)}</span>
+                    ${option}
+                `;
+                div.onclick = () => selectAnswer(index, div);
+                optionsDiv.appendChild(div);
+            });
+            
+            document.getElementById('feedback').style.display = 'none';
+            document.getElementById('next-btn').style.display = 'none';
+            selectedAnswer = null;
+            
+            // Update progress
+            const progress = ((currentQuestion) / questions.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+        }
+        
+        function selectAnswer(index, element) {
+            if (selectedAnswer !== null) return; // already answered
+            
+            selectedAnswer = index;
+            const q = questions[currentQuestion];
+            const options = document.querySelectorAll('.option');
+            
+            options.forEach((opt, i) => {
+                opt.style.pointerEvents = 'none';
+                if (i === q.correct) {
+                    opt.classList.add('correct');
+                }
+                if (i === index && i !== q.correct) {
+                    opt.classList.add('incorrect');
+                }
+            });
+            
+            if (index === q.correct) {
+                score++;
+                document.getElementById('score').textContent = score;
+            }
+            
+            // Show feedback
+            const fb = document.getElementById('feedback');
+            fb.style.display = 'block';
+            fb.className = index === q.correct ? 'feedback correct-feedback' : 'feedback incorrect-feedback';
+            fb.innerHTML = `
+                <strong>${index === q.correct ? '✅ Correct!' : '❌ Incorrect!'}</strong><br>
+                ${q.explanation}
+            `;
+            
+            document.getElementById('next-btn').style.display = 'inline-block';
+        }
+        
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+                loadQuestion();
+            } else {
+                showEndScreen();
+            }
+        }
+        
+        function showEndScreen() {
+            document.getElementById('quiz').classList.remove('active');
+            document.getElementById('end').classList.add('active');
+            
+            const percentage = Math.round((score / questions.length) * 100);
+            document.getElementById('final-score').textContent = `${score}/${questions.length}`;
+            
+            let message = '';
+            let stars = '';
+            
+            if (percentage >= 90) {
+                message = "Outstanding! You're a true Pakistan expert! 🇵🇰";
+                stars = '⭐⭐⭐⭐⭐';
+            } else if (percentage >= 70) {
+                message = "Great job! You know a lot about Pakistan!";
+                stars = '⭐⭐⭐⭐';
+            } else if (percentage >= 50) {
+                message = "Good effort! Keep learning about our great nation.";
+                stars = '⭐⭐⭐';
+            } else {
+                message = "Nice try! Every game is a chance to learn more.";
+                stars = '⭐⭐';
+            }
+            
+            document.getElementById('final-message').innerHTML = message;
+            document.getElementById('stars').innerHTML = stars;
+        }
+        
+        function restartGame() {
+            document.getElementById('end').classList.remove('active');
+            startGame();
+        }
+        
+        function goHome() {
+            document.getElementById('end').classList.remove('active');
+            document.getElementById('home').classList.add('active');
+        }
+        
+        // Keyboard support
+        document.addEventListener('keydown', function(e) {
+            if (!document.getElementById('quiz').classList.contains('active')) return;
+            
+            if (e.key >= '1' && e.key <= '4' && selectedAnswer === null) {
+                const index = parseInt(e.key) - 1;
+                const options = document.querySelectorAll('.option');
+                if (options[index]) {
+                    options[index].click();
+                }
+            }
+            
+            if (e.key === 'Enter' && document.getElementById('next-btn').style.display !== 'none') {
+                nextQuestion();
+            }
+        });
+        
+        // Make it PWA friendly
+        console.log('%cPakistan Trivia Quest ready! 🇵🇰 Have fun with your family!', 'color: #eab308; font-size: 16px; font-weight: bold;');
+    </script>
+</body>
+</html>
